@@ -1,6 +1,6 @@
-"""Draws the profile images in img/. Run: python3 make.py <Satoshi-Bold.ttf> <komunik logo.png> <propriti white mark.png> <aptiva mark.png>  (needs fonttools, pillow)
+"""Draws the profile images in media/. Run: python3 make.py <Satoshi-Bold.ttf> <komunik logo.png> <propriti white mark.png> <aptiva mark.png>  (needs fonttools, pillow)
 Text is drawn as outlines, so no font is needed or shared."""
-import base64, io, math, sys
+import base64, io, math, re, sys
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from PIL import Image
@@ -19,17 +19,20 @@ def text(t, x, y, size, fill, track=0, cls=""):
         x += g.width * k + track * size
     return '<g fill="%s"%s>%s</g>' % (fill, ' class="%s"' % cls if cls else "", "".join(out))
 def svg(name, w, h, title, style, body):
-    open("img/%s.svg" % name, "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" role="img" aria-label="%s"><title>%s</title><style>%s</style>%s</svg>\n' % (w, h, w, h, title, title, style, body))
+    open("media/%s.svg" % name, "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" role="img" aria-label="%s"><title>%s</title><style>%s</style>%s</svg>\n' % (w, h, w, h, title, title, style, body))
 
-def intro(name, ink, colors):
+def intro(name, ink, gloss, colors, shine):
     """Plain text on the page, no card. The role types itself, then each thing I do lights up in turn."""
     W, H, size, step = 1200, 262, 118, .07
-    role, x, b, stops = "Product engineer.", 0, "", [0]
+    role, x, stops = "Product engineer.", 0, [0]
+    # each letter is drawn in font units, so the gloss runs from cap height to baseline
+    b = '<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="%d" y2="0">%s</linearGradient><linearGradient id="h"><stop stop-color="%s" stop-opacity="0"/><stop offset=".5" stop-color="%s"/><stop offset="1" stop-color="%s" stop-opacity="0"/></linearGradient><clipPath id="c">%s</clipPath></defs>' % (.72 * UPM, "".join('<stop offset="%s" stop-color="%s"/>' % q for q in zip((0, .5, 1), gloss)), shine, shine, shine, "".join(re.findall("<path[^>]*>", text(role, 0, 96, size, ink, -.035))))
     for i, c in enumerate(role):
-        b += text(c, x, 96, size, ink, 0, "t" if c != " " else "").replace('class="t"', 'class="t" style="animation-delay:%.2fs"' % (i * step))
+        b += text(c, x, 96, size, "url(#g)", 0, "t" if c != " " else "").replace('class="t"', 'class="t" style="animation-delay:%.2fs"' % (i * step))
         x += width(c, size) - .035 * size; stops.append(x)
     n, end = len(role), len(role) * step
     b += '<rect class="caret" x="8" y="6" width="7" height="96" fill="%s"/>' % colors[0]
+    b += '<g clip-path="url(#c)"><rect class="shine" x="-300" y="0" width="260" height="130" fill="url(#h)"/></g>'
     words, k = [["Problem in, product out. ", "*I solve it, ", "*design it, "], ["*build it, ", "*ship it, ", "*maintain it, ", "*market it, ", "*sell it."]], 0
     for row, line in enumerate(words):
         x, y = 4, 176 + row * 64
@@ -41,7 +44,7 @@ def intro(name, ink, colors):
     T = 1.6 * k
     svg(name, W, H, "Product engineer. Problem in, product out. I solve it, design it, build it, ship it, maintain it, market it, sell it.",
         ".t{animation:t .01s both}@keyframes t{from{opacity:0}}.caret{transform:translateX(%.0fpx);animation:c %.2fs step-end both,b 1.1s %.2fs step-end infinite}@keyframes b{50%%{opacity:0}}@keyframes c{%s}" % (stops[-1], end, end, "".join("%.2f%%{transform:translateX(%.0fpx)}" % (i * 100 / n, p) for i, p in enumerate(stops[1:])))
-        + ".dim{opacity:.62}.v{opacity:0;animation:v %.1fs infinite}@keyframes v{0%%{opacity:0}2%%,%.1f%%{opacity:1}%.1f%%,100%%{opacity:0}}" % (T, 88 / k, 100 / k + 2) + "".join(".v%d{animation-delay:%.1fs}" % (i, end + .3 + 1.6 * i) for i in range(k)) + STILL + "@media(prefers-reduced-motion:reduce){.dim{opacity:1}}", b)
+        + ".shine{animation:s 5s %.2fs ease-in-out infinite}@keyframes s{0%%{transform:none}45%%,100%%{transform:translateX(1500px)}}" % end + ".dim{opacity:.62}.v{opacity:0;animation:v %.1fs infinite}@keyframes v{0%%{opacity:0}2%%,%.1f%%{opacity:1}%.1f%%,100%%{opacity:0}}" % (T, 88 / k, 100 / k + 2) + "".join(".v%d{animation-delay:%.1fs}" % (i, end + .3 + 1.6 * i) for i in range(k)) + STILL + "@media(prefers-reduced-motion:reduce){.dim{opacity:1}}", b)
 
 def roll(c, n, T, dy):
     """n lines shown one after the other in the same place."""
@@ -50,7 +53,7 @@ def roll(c, n, T, dy):
 
 STILL = "@media(prefers-reduced-motion:reduce){*{animation:none!important}}"
 
-def card(name, title, lines, bg, ink, mark, style="", edge=False, tick="", to=""):
+def card(name, title, lines, bg, ink, mark, style="", edge=False, tick="", to="", link=False):
     """600 x 150, plus a 12 gap below. Marks are drawn in a 1200 x 270 frame and scaled. Several lines roll in turn."""
     W, H = 600, 150
     b = '<rect width="%d" height="%d" rx="20" fill="%s"/>' % (W, H, bg)
@@ -61,25 +64,16 @@ def card(name, title, lines, bg, ink, mark, style="", edge=False, tick="", to=""
     else:
         b += "".join(text(l, 134, 110, 25, ink, 0, "r r%d" % i) for i, l in enumerate(lines))
         style += roll("r", len(lines), 2 * len(lines), 12)
+    if link: b += '<path d="M550 48l20-20M554 28h16v16" fill="none" stroke="%s" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>' % ink
     if tick:
         cx, cy = 132 + width(title, 48, -.03) + 30, 57
         pts = " ".join("%.1f,%.1f" % (cx + q * math.cos(a), cy + q * math.sin(a)) for a, q in ((i * math.pi / 12, 16.5 if i % 2 else 13.5) for i in range(24)))
         b += '<polygon points="%s" fill="%s" stroke="%s" stroke-width="3" stroke-linejoin="round"/><path d="M%.1f %.1fl5 5.5 9.5-10.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>' % (pts, BLUE, BLUE, cx - 7, cy) + text(tick, cx + 26, cy + 7, 21, BLUE)
     svg(name, W, H + 12, title + ". " + " ".join(lines), style and style + STILL + ("@media(prefers-reduced-motion:reduce){.r0{opacity:1}}" if len(lines) > 1 else ""), b)
 
-def skills(name, title, items, color):
-    """400 x 290: one skill at a time takes the card's colour."""
-    b = '<rect x="1" y="1" width="398" height="288" rx="19" fill="%s" stroke="#fff" stroke-opacity=".16" stroke-width="2"/>' % INK + text(title, 28, 56, 34, color, -.02)
-    b += "".join(text(t, 28, 106 + i * 38, 25, PAPER) + text(t, 28, 106 + i * 38, 25, color, 0, "k k%d" % i) for i, t in enumerate(items))
-    n = len(items)
-    st = ".k{opacity:0;animation:k %ds infinite}@keyframes k{0%%{opacity:0}3%%,17%%{opacity:1}22%%,100%%{opacity:0}}" % (2 * n) + "".join(".k%d{animation-delay:%ds}" % (i, 2 * i - 2 * n) for i in range(n))
-    svg(name, 400, 302, title + ": " + ", ".join(items) + ".", st + STILL, b)
-
 def main():
-    intro("intro-dark", PAPER, [AMBER, LIME]); intro("intro-light", "#0F0F0E", ["#B45309", "#3F7D0A"])
-    skills("engineering", "Engineering", ["Web development", "Mobile development", "Desktop development", "Deployment", "Maintenance"], AMBER)
-    skills("ai", "AI", ["AI agent development", "Custom AI skills", "MCP servers", "Claude", "Codex"], LIME)
-    skills("marketing", "Marketing", ["Meta Ads", "SEO", "AEO", "Content creation", "Motion design"], "#BFE3D8")
+    intro("intro-dark", PAPER, ("#7DA6FF", "#2F5DFF", "#2A50F5"), ["#6C97FF"], "#DCE8FF")
+    intro("intro-light", "#0F0F0E", ("#2E62FF", "#1238E0", "#0A23B8"), ["#1238E0"], "#8FB4FF")
     card("manaji", "Manaji", ["Runs any commerce business."], AMBER, PINE,
          '<svg x="64" y="52" width="166" height="166" viewBox="0 0 100 100"><circle cx="58" cy="34" r="18.5" fill="none" stroke="%s" stroke-width="17"/><path d="M10 44H58V61H10Z M10 44H27V96H10Z" fill="%s"/><circle class="d" cx="82" cy="84" r="10.5" fill="#fff"/></svg>' % (PINE, PINE),
          ".d{transform-origin:82px 84px;animation:d 3s ease-in-out infinite}@keyframes d{0%,60%,100%{transform:none}72%{transform:translateY(-14px)}84%{transform:none}90%{transform:translateY(-4px)}}")
@@ -90,9 +84,9 @@ def main():
         f = io.BytesIO(); Image.open(path).convert("RGBA").resize((w * 2, h * 2), Image.LANCZOS).save(f, "PNG", optimize=True)
         return "data:image/png;base64," + base64.b64encode(f.getvalue()).decode()
     card("propriti", "Propriti", ["Runs a property developer's sales."], "url(#o)", "#FFFFFF",
-         '<defs><linearGradient id="o" x2="0" y2="1"><stop stop-color="#16181D"/><stop offset="1" stop-color="#0A0B0E"/></linearGradient></defs><image x="79" y="50" width="137" height="170" href="%s"/>' % png(sys.argv[3], 70, 87), edge=True)
+         '<defs><linearGradient id="o" x2="0" y2="1"><stop stop-color="#16181D"/><stop offset="1" stop-color="#0A0B0E"/></linearGradient></defs><image x="79" y="50" width="137" height="170" href="%s"/>' % png(sys.argv[3], 70, 87), edge=True, link=True)
     card("komunik", "Komunik", ["Your AI sales and support agent.", "Answers in any language, 24/7.", "Understands voice notes and photos.", "Qualifies leads into your CRM.", "Books appointments.", "Takes orders and ships them."], PAPER, "#0F0F0E",
-         '<image x="58" y="45" width="180" height="180" href="%s"/>' % png(sys.argv[2], 90, 90), tick="Meta-verified")
+         '<image x="58" y="45" width="180" height="180" href="%s"/>' % png(sys.argv[2], 90, 90), tick="Meta-verified", link=True)
     a = Image.open(sys.argv[4]).convert("RGBA").split()[3].point(lambda v: v if v > 40 else 0); a = a.crop(a.getbbox())
     m = Image.new("RGBA", a.size, "#FFFFFF"); m.putalpha(a); m = m.resize((168, round(168 * a.height / a.width)), Image.LANCZOS)
     f = io.BytesIO(); m.save(f, "PNG", optimize=True)
