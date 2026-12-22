@@ -1,4 +1,4 @@
-"""Draws the profile images in assets/. Run: python3 make.py <Satoshi-Bold.ttf> <komunik logo.png>  (needs fonttools, pillow)
+"""Draws the profile images in assets/. Run: python3 make.py <Satoshi-Bold.ttf> <komunik logo.png> <propriti white mark.png> <aptiva mark.png>  (needs fonttools, pillow)
 Text is drawn as outlines, so no font is needed or shared."""
 import base64, io, sys
 from fontTools.ttLib import TTFont
@@ -7,7 +7,7 @@ from PIL import Image
 
 F = TTFont(sys.argv[1]); G = F.getGlyphSet(); CM = F.getBestCmap(); UPM = F["head"].unitsPerEm
 INK, PAPER = "#080908", "#F5F4EF"
-AMBER, PINE, LIME, GREEN = "#F5A60A", "#0E2B26", "#B4F03C", "#0E3D33"
+AMBER, PINE, LIME, GREEN, VIOLET = "#F5A60A", "#0E2B26", "#B4F03C", "#0E3D33", "#8B5CF6"
 
 def width(t, size, track=0): return sum(G[CM[ord(c)]].width for c in t) * size / UPM + track * size * (len(t) - 1)
 def text(t, x, y, size, fill, track=0, cls=""):
@@ -27,10 +27,10 @@ def hero():
     size, y = 38, 612
     gap = (W - 128 - sum(width(s, size) for s in steps)) / (len(steps) - 1)
     b = '<defs><clipPath id="c"><rect width="%d" height="%d" rx="28"/></clipPath>' % (W, H)
-    for i, c in (("a", AMBER), ("l", LIME), ("p", PAPER)):
+    for i, c in (("a", AMBER), ("l", LIME), ("p", PAPER), ("v", VIOLET)):
         b += '<radialGradient id="%s">%s</radialGradient>' % (i, "".join('<stop offset="%.2f" stop-color="%s" stop-opacity="%.3f"/>' % (o / 8, c, (1 - o / 8) ** 2.1) for o in range(9)))
     b += '</defs><g clip-path="url(#c)"><rect width="%d" height="%d" fill="%s"/>' % (W, H, INK)
-    blobs = [("a", 120, -110, 330), ("a", -40, -150, 230), ("l", -110, 125, 320), ("l", 40, 160, 220), ("p", 150, 70, 250)]
+    blobs = [("a", 120, -110, 330), ("a", -40, -150, 230), ("l", -110, 125, 320), ("l", 40, 160, 220), ("v", 165, 5, 270), ("p", 125, 125, 200)]
     b += '<g class="orbit">' + "".join('<circle cx="%d" cy="%d" r="%d" fill="url(#%s)"/>' % (cx + dx, cy + dy, q, g) for g, dx, dy, q in blobs) + "</g>"
     b += '<circle cx="%d" cy="%d" r="%d" fill="%s"/>' % (cx, cy, r, INK)
     b += text("Zakaria", 64, 104, 44, PAPER, -.01)
@@ -55,21 +55,32 @@ def hero():
         + ".light{transform-origin:0 0;transform:translateX(64px) scaleX(%.4f);animation:l %ds cubic-bezier(.6,0,.2,1) infinite}@keyframes l{%s}" % (stops[0][1] / 100, T, kf)
         + "@media(prefers-reduced-motion:reduce){.orbit,.s,.light{animation:none}.s{opacity:1}.light{transform:translateX(64px) scaleX(10.72)}}", b)
 
-def card(name, title, line, bg, ink, mark):
+def card(name, title, line, bg, ink, mark, link=False):
     W, H = 1200, 270
     b = '<rect width="%d" height="%d" rx="28" fill="%s"/>' % (W, H, bg) + mark
     b += text(title, 286, 138, 104, ink, -.03) + text(line, 290, 204, 40, ink)
-    b += '<path d="M1086 112 L1136 62 M1094 62 H1136 V104" fill="none" stroke="%s" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' % ink
+    if link: b += '<path d="M1086 112 L1136 62 M1094 62 H1136 V104" fill="none" stroke="%s" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' % ink
     svg(name, W, H, title + ". " + line, "", b)
 
 def main():
     hero()
-    card("manaji", "Manaji", "Runs a whole shop, offline.", AMBER, PINE,
+    card("manaji", "Manaji", "Runs a whole shop.", AMBER, PINE,
          '<svg x="64" y="52" width="166" height="166" viewBox="0 0 100 100"><circle cx="58" cy="34" r="18.5" fill="none" stroke="%s" stroke-width="17"/><path d="M10 44H58V61H10Z M10 44H27V96H10Z" fill="%s"/><circle cx="82" cy="84" r="10.5" fill="#fff"/></svg>' % (PINE, PINE))
-    card("medivo", "Medivo", "Runs a medical practice, offline.", GREEN, "#FFFFFF",
+    card("medivo", "Medivo", "Runs a medical practice.", GREEN, "#FFFFFF",
          '<svg x="60" y="50" width="176" height="176" viewBox="15 19.5 73 73"><path d="M21,47 A16,16 0 0 1 48,35.38 A16,16 0 0 1 75,47 V62 H65 V47 A6,6 0 0 0 53,47 V74 A5,5 0 0 1 43,74 V47 A6,6 0 0 0 31,47 V74 A5,5 0 0 1 21,74 Z" fill="#fff"/><circle cx="70" cy="69" r="12" fill="%s"/><circle cx="70" cy="69" r="4.5" fill="%s"/></svg>' % (LIME, GREEN))
-    im = Image.open(sys.argv[2]).convert("RGBA").resize((360, 360), Image.LANCZOS)
-    f = io.BytesIO(); im.save(f, "PNG", optimize=True)
+    def png(path, w, h):
+        f = io.BytesIO(); Image.open(path).convert("RGBA").resize((w * 2, h * 2), Image.LANCZOS).save(f, "PNG", optimize=True)
+        return "data:image/png;base64," + base64.b64encode(f.getvalue()).decode()
+    card("propriti", "Propriti", "Runs a property developer's sales.", VIOLET, "#FFFFFF",
+         '<image x="79" y="50" width="137" height="170" href="%s"/>' % png(sys.argv[3], 137, 170))
     card("komunik", "Komunik", "Answers your customers on WhatsApp, 24/7.", PAPER, "#0F0F0E",
-         '<image x="56" y="45" width="180" height="180" href="data:image/png;base64,%s"/>' % base64.b64encode(f.getvalue()).decode())
+         '<image x="56" y="45" width="180" height="180" href="%s"/>' % png(sys.argv[2], 180, 180), link=True)
+    a = Image.open(sys.argv[4]).convert("RGBA").split()[3].point(lambda v: v if v > 40 else 0); a = a.crop(a.getbbox())
+    m = Image.new("RGBA", a.size, "#1F4440"); m.putalpha(a); m = m.resize((336, round(336 * a.height / a.width)), Image.LANCZOS)
+    f = io.BytesIO(); m.save(f, "PNG", optimize=True)
+    card("aptiva", "Aptiva", "Runs a clinic and its patient forms.", "#B3DFD5", "#1F4440",
+         '<image x="62" y="%d" width="168" height="%d" href="data:image/png;base64,%s"/>' % (135 - m.height // 4, m.height // 2, base64.b64encode(f.getvalue()).decode()))
+    # neutral mark: a floor of four rooms, one taken
+    card("coworking", "Coworking CRM", "Runs a coworking space.", "#C17C74", "#1C1917",
+         '<g fill="none" stroke="#1C1917" stroke-width="15"><rect x="76" y="65" width="57" height="57" rx="12"/><rect x="76" y="149" width="57" height="57" rx="12"/><rect x="160" y="149" width="57" height="57" rx="12"/></g><rect x="152" y="57" width="73" height="73" rx="18" fill="#fff"/>')
 main()
