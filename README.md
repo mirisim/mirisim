@@ -1,15 +1,18 @@
-<img src="assets/hero.svg" width="100%" alt="Zakaria, product engineer. Problem in. Product out. I find a real problem, design the answer, build it, keep it running, market it, then sell it.">
+<img src="art/hero.svg" width="100%" alt="Zakaria, product engineer. Problem in. Product out. I find a real problem, design the answer, build it, keep it running, market it, then sell it.">
 
 <p>
-<a href="https://komunik.io"><img src="assets/komunik.svg" width="420" alt="Komunik: the AI agent that answers customers, qualifies leads, takes orders and books appointments. Meta-verified Tech Provider."></a>
-<picture><img src="assets/manaji.svg" width="420" alt="Manaji: runs any commerce business."></picture>
-<picture><img src="assets/medivo.svg" width="420" alt="Medivo: runs a medical practice."></picture>
-<picture><img src="assets/propriti.svg" width="420" alt="Propriti: runs a property developer's sales."></picture>
-<picture><img src="assets/aptiva.svg" width="420" alt="Aptiva: runs a clinic and its patient forms."></picture>
-<picture><img src="assets/coworking.svg" width="420" alt="Coworking CRM: runs a coworking space."></picture>
+<a href="https://komunik.io"><img src="art/komunik.svg" width="420" alt="Komunik: the AI agent that answers customers in any language, understands voice notes and photos, qualifies leads, books appointments, takes orders and ships them. Meta-verified Tech Provider."></a>
+<picture><img src="art/manaji.svg" width="420" alt="Manaji: runs any commerce business."></picture>
+<picture><img src="art/medivo.svg" width="420" alt="Medivo: runs a medical practice."></picture>
+<picture><img src="art/propriti.svg" width="420" alt="Propriti: runs a property developer's sales."></picture>
+<picture><img src="art/aptiva.svg" width="420" alt="Aptiva: runs a clinic and its patient forms."></picture>
+<picture><img src="art/coworking.svg" width="420" alt="Coworking CRM: runs a coworking space."></picture>
 </p>
 
-**Desktop:** C#, .NET, Avalonia, encrypted SQLite<br>
-**Web and AI:** TypeScript, React, Next.js, Node.js, PostgreSQL, OpenAI
+<p>
+<picture><img src="art/engineering.svg" width="278" alt="Engineering: web, mobile and desktop development, deployment, maintenance."></picture>
+<picture><img src="art/ai.svg" width="278" alt="AI: agent development, custom AI skills, MCP servers, Claude, Codex."></picture>
+<picture><img src="art/marketing.svg" width="278" alt="Marketing: Meta Ads, SEO, AEO, content creation, motion design."></picture>
+</p>
 
 My repos are private because this is commercial work.

@@ -1,4 +1,4 @@
-"""Draws the profile images in assets/. Run: python3 make.py <Satoshi-Bold.ttf> <komunik logo.png> <propriti white mark.png> <aptiva mark.png>  (needs fonttools, pillow)
+"""Draws the profile images in art/. Run: python3 make.py <Satoshi-Bold.ttf> <komunik logo.png> <propriti white mark.png> <aptiva mark.png>  (needs fonttools, pillow)
 Text is drawn as outlines, so no font is needed or shared."""
 import base64, io, sys
 from fontTools.ttLib import TTFont
@@ -18,7 +18,7 @@ def text(t, x, y, size, fill, track=0, cls=""):
         x += g.width * k + track * size
     return '<g fill="%s"%s>%s</g>' % (fill, ' class="%s"' % cls if cls else "", "".join(out))
 def svg(name, w, h, title, style, body):
-    open("assets/%s.svg" % name, "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" role="img" aria-label="%s"><title>%s</title><style>%s</style>%s</svg>\n' % (w, h, w, h, title, title, style, body))
+    open("art/%s.svg" % name, "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" role="img" aria-label="%s"><title>%s</title><style>%s</style>%s</svg>\n' % (w, h, w, h, title, title, style, body))
 
 def hero():
     W, H, cx, cy, r, T = 1200, 430, 955, 215, 142, 12
@@ -60,8 +60,19 @@ def card(name, title, lines, bg, ink, mark, style="", edge=False, badge=""):
         b += '<rect x="%.0f" y="24" width="%.0f" height="36" rx="18" fill="%s"/><path d="M%.0f 42l5 5 10-11" fill="none" stroke="%s" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' % (x, w, ink, x + 14, LIME) + text(badge, x + 35, 48.5, 19, PAPER)
     svg(name, W, H + 12, title + ". " + " ".join(lines), style and style + STILL + ("@media(prefers-reduced-motion:reduce){.r0{opacity:1}}" if len(lines) > 1 else ""), b)
 
+def skills(name, title, items, color):
+    """400 x 290: one skill at a time takes the card's colour."""
+    b = '<rect x="1" y="1" width="398" height="288" rx="19" fill="%s" stroke="#fff" stroke-opacity=".16" stroke-width="2"/>' % INK + text(title, 28, 56, 34, color, -.02)
+    b += "".join(text(t, 28, 106 + i * 38, 25, PAPER) + text(t, 28, 106 + i * 38, 25, color, 0, "k k%d" % i) for i, t in enumerate(items))
+    n = len(items)
+    st = ".k{opacity:0;animation:k %ds infinite}@keyframes k{0%%{opacity:0}3%%,17%%{opacity:1}22%%,100%%{opacity:0}}" % (2 * n) + "".join(".k%d{animation-delay:%ds}" % (i, 2 * i - 2 * n) for i in range(n))
+    svg(name, 400, 302, title + ": " + ", ".join(items) + ".", st + STILL, b)
+
 def main():
     hero()
+    skills("engineering", "Engineering", ["Web development", "Mobile development", "Desktop development", "Deployment", "Maintenance"], AMBER)
+    skills("ai", "AI", ["AI agent development", "Custom AI skills", "MCP servers", "Claude", "Codex"], LIME)
+    skills("marketing", "Marketing", ["Meta Ads", "SEO", "AEO", "Content creation", "Motion design"], "#BFE3D8")
     card("manaji", "Manaji", ["Runs any commerce business."], AMBER, PINE,
          '<svg x="64" y="52" width="166" height="166" viewBox="0 0 100 100"><circle cx="58" cy="34" r="18.5" fill="none" stroke="%s" stroke-width="17"/><path d="M10 44H58V61H10Z M10 44H27V96H10Z" fill="%s"/><circle class="d" cx="82" cy="84" r="10.5" fill="#fff"/></svg>' % (PINE, PINE),
          ".d{transform-origin:82px 84px;animation:d 3s ease-in-out infinite}@keyframes d{0%,60%,100%{transform:none}72%{transform:translateY(-14px)}84%{transform:none}90%{transform:translateY(-4px)}}")
@@ -73,7 +84,7 @@ def main():
         return "data:image/png;base64," + base64.b64encode(f.getvalue()).decode()
     card("propriti", "Propriti", ["Runs a property developer's sales."], "url(#o)", "#FFFFFF",
          '<defs><linearGradient id="o" x2="0" y2="1"><stop stop-color="#16181D"/><stop offset="1" stop-color="#0A0B0E"/></linearGradient></defs><image x="79" y="50" width="137" height="170" href="%s"/>' % png(sys.argv[3], 70, 87), edge=True)
-    card("komunik", "Komunik", ["Answers customers.", "Qualifies leads.", "Takes orders.", "Books appointments."], PAPER, "#0F0F0E",
+    card("komunik", "Komunik", ["Your AI sales and support agent.", "Answers in any language, 24/7.", "Understands voice notes and photos.", "Qualifies leads into your CRM.", "Books appointments.", "Takes orders and ships them."], PAPER, "#0F0F0E",
          '<image x="58" y="45" width="180" height="180" href="%s"/>' % png(sys.argv[2], 90, 90), badge="Meta-verified")
     a = Image.open(sys.argv[4]).convert("RGBA").split()[3].point(lambda v: v if v > 40 else 0); a = a.crop(a.getbbox())
     m = Image.new("RGBA", a.size, "#1F4440"); m.putalpha(a); m = m.resize((168, round(168 * a.height / a.width)), Image.LANCZOS)
