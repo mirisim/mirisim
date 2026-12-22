@@ -1,14 +1,12 @@
-<img src="assets/hero.svg" width="100%" alt="Zakaria. Problem in. Product out. The six steps: problem, design, build, maintain, market, sell.">
+<img src="assets/hero.svg" width="100%" alt="Zakaria, product engineer. Problem in. Product out. I find a real problem, design the answer, build it, keep it running, market it, then sell it.">
 
-I'm a product engineer. I find a real problem, design the answer, build it, keep it running, then market it and sell it myself.
+<a href="https://komunik.io"><img src="assets/komunik.svg" width="100%" alt="Komunik: the AI agent that answers customers on WhatsApp, Instagram and Messenger, qualifies leads, takes orders and books appointments. Meta-verified Tech Provider."></a>
 
 <picture><img src="assets/manaji.svg" width="100%" alt="Manaji: runs a whole shop."></picture>
 
 <picture><img src="assets/medivo.svg" width="100%" alt="Medivo: runs a medical practice."></picture>
 
 <picture><img src="assets/propriti.svg" width="100%" alt="Propriti: runs a property developer's sales."></picture>
-
-<a href="https://komunik.io"><img src="assets/komunik.svg" width="100%" alt="Komunik: answers your customers on WhatsApp, 24/7."></a>
 
 <picture><img src="assets/aptiva.svg" width="100%" alt="Aptiva: runs a clinic and its patient forms."></picture>
 
