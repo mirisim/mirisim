@@ -1,4 +1,4 @@
-"""Draws the profile images in media/. Run: python3 make.py <Satoshi-Bold.ttf> <komunik logo.png> <propriti white mark.png> <aptiva mark.png>  (needs fonttools, pillow)
+"""Draws the profile images in cards/. Run: python3 make.py <Satoshi-Bold.ttf> <komunik logo.png> <propriti white mark.png> <aptiva mark.png>  (needs fonttools, pillow)
 Text is drawn as outlines, so no font is needed or shared."""
 import base64, io, math, re, sys
 from fontTools.ttLib import TTFont
@@ -19,7 +19,7 @@ def text(t, x, y, size, fill, track=0, cls=""):
         x += g.width * k + track * size
     return '<g fill="%s"%s>%s</g>' % (fill, ' class="%s"' % cls if cls else "", "".join(out))
 def svg(name, w, h, title, style, body):
-    open("media/%s.svg" % name, "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" role="img" aria-label="%s"><title>%s</title><style>%s</style>%s</svg>\n' % (w, h, w, h, title, title, style, body))
+    open("cards/%s.svg" % name, "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" role="img" aria-label="%s"><title>%s</title><style>%s</style>%s</svg>\n' % (w, h, w, h, title, title, style, body))
 
 def intro(name, ink, gloss, colors, shine):
     """Plain text on the page, no card. The role types itself, then each thing I do lights up in turn."""
@@ -83,7 +83,7 @@ def main():
     def png(path, w, h):
         f = io.BytesIO(); Image.open(path).convert("RGBA").resize((w * 2, h * 2), Image.LANCZOS).save(f, "PNG", optimize=True)
         return "data:image/png;base64," + base64.b64encode(f.getvalue()).decode()
-    card("propriti", "Propriti", ["Runs a property developer's sales."], "url(#o)", "#FFFFFF",
+    card("propriti", "Propriti", ["Runs a property developer's business.", "Projects, buildings and units.", "Leads, clients and sales.", "Payments and invoices.", "Site costs, materials and team."], "url(#o)", "#FFFFFF",
          '<defs><linearGradient id="o" x2="0" y2="1"><stop stop-color="#16181D"/><stop offset="1" stop-color="#0A0B0E"/></linearGradient></defs><image x="79" y="50" width="137" height="170" href="%s"/>' % png(sys.argv[3], 70, 87), edge=True, link=True)
     card("komunik", "Komunik", ["Your AI sales and support agent.", "Answers in any language, 24/7.", "Understands voice notes and photos.", "Qualifies leads into your CRM.", "Books appointments.", "Takes orders and ships them."], PAPER, "#0F0F0E",
          '<image x="58" y="45" width="180" height="180" href="%s"/>' % png(sys.argv[2], 90, 90), tick="Meta-verified", link=True)
@@ -97,4 +97,10 @@ def main():
     card("coworking", "Coworking CRM", ["Room bookings.", "Members and subscriptions.", "Check-ins and payments."], "#2438D6", "#FFFFFF",
          '<defs><clipPath id="d"><rect x="50" y="40" width="200" height="110"/></clipPath></defs><g clip-path="url(#d)">' + person(112, "#fff", "") + person(184, "#A9B8FF", "d") + '</g><path d="M66 164H230M88 164V206M208 164V206" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round"/>',
          ".d{animation:d 7s cubic-bezier(.3,0,.1,1) infinite}@keyframes d{0%,72%,100%{transform:none}80%,90%{transform:translateY(100px)}}", to="#4C6BFF")
+    # the two ticks of the logo are drawn one after the other
+    ticks = ["M3.32 -78.43C1.39 -85.72 5.46 -91.00 13.00 -91.00L22.00 -91.00C33.60 -91.00 44.72 -83.05 48.47 -72.08L55.03 -52.89C55.59 -51.24 56.25 -51.28 56.60 -52.99L69.39 -115.27C70.90 -122.65 77.46 -128.00 85.00 -128.00L98.00 -128.00C115.40 -128.00 123.10 -116.39 116.34 -100.36L88.77 -35.01C80.20 -14.70 58.65 -0.00 37.46 -0.00L37.46 -0.00C29.65 -0.00 22.50 -5.69 20.43 -13.54Z",
+             "M106.27 -52.05C105.53 -54.85 105.81 -58.82 106.94 -61.49L115.89 -82.71C117.92 -87.52 122.45 -91.00 126.67 -91.00L126.67 -91.00C133.24 -91.00 139.90 -85.44 142.53 -77.75L151.03 -52.89C151.59 -51.24 152.34 -51.26 152.82 -52.94L183.44 -160.50C185.51 -167.75 192.46 -173.00 200.00 -173.00L213.00 -173.00C230.40 -173.00 238.10 -161.39 231.34 -145.36L184.77 -35.01C176.20 -14.70 154.65 -0.00 133.46 -0.00L133.46 -0.00C125.65 -0.00 118.50 -5.69 116.43 -13.54Z"]
+    card("wasmeh", "Wasmeh", ["Sales pages and order desk.", "Spots fake orders.", "Ads learn from real sales only.", "Connects to 17 couriers."], "#FFEFEA", "#14110F",
+         '<svg x="60" y="62" width="176" height="130" viewBox="0 -175 236 175" fill="#FF5A36"><path class="k" d="%s"/><path class="k l" d="%s"/></svg>' % tuple(ticks),
+         ".k{animation:k 5s ease-out infinite}.l{animation-delay:.35s}@keyframes k{0%{opacity:0;transform:translateY(-26px)}7%,92%{opacity:1;transform:none}100%{opacity:0;transform:none}}")
 main()
