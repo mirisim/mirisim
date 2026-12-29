@@ -4,7 +4,7 @@
 </picture>
 
 <p>
-<a href="https://komunik.io"><img src="cards/komunik.svg" width="420" alt="Komunik: the AI agent that answers customers in any language, understands voice notes and photos, qualifies leads, books appointments, takes orders and ships them. Meta-verified Tech Provider."></a>
+<a href="https://komunik.io"><img src="cards/komunik.svg" width="420" alt="Komunik: the AI front desk that answers customers in any language, understands voice notes and photos, books appointments, sends reminders and texts back missed calls. Meta-verified Tech Provider."></a>
 <a href="https://propriti.com"><img src="cards/propriti.svg" width="420" alt="Propriti: runs a property developer's business, from projects and units to leads, sales, payments, invoices, site costs and team."></a>
 <picture><img src="cards/wasmeh.svg" width="420" alt="Wasmeh: sales pages and order desk that spots fake orders, reports only real sales to the ads and connects to 17 couriers."></picture>
 <picture><img src="cards/manaji.svg" width="420" alt="Manaji: runs any commerce business."></picture>

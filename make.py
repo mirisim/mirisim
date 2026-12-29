@@ -85,7 +85,7 @@ def main():
         return "data:image/png;base64," + base64.b64encode(f.getvalue()).decode()
     card("propriti", "Propriti", ["Runs a property developer's business.", "Projects, buildings and units.", "Leads, clients and sales.", "Payments and invoices.", "Site costs, materials and team."], "url(#o)", "#FFFFFF",
          '<defs><linearGradient id="o" x2="0" y2="1"><stop stop-color="#16181D"/><stop offset="1" stop-color="#0A0B0E"/></linearGradient></defs><image x="79" y="50" width="137" height="170" href="%s"/>' % png(sys.argv[3], 70, 87), edge=True, link=True)
-    card("komunik", "Komunik", ["Your AI sales and support agent.", "Answers in any language, 24/7.", "Understands voice notes and photos.", "Qualifies leads into your CRM.", "Books appointments.", "Takes orders and ships them."], PAPER, "#0F0F0E",
+    card("komunik", "Komunik", ["Your AI front desk.", "Answers in any language, 24/7.", "Understands voice notes and photos.", "Books appointments.", "Sends reminders and follow-ups.", "Texts back missed calls."], PAPER, "#0F0F0E",
          '<image x="58" y="45" width="180" height="180" href="%s"/>' % png(sys.argv[2], 90, 90), tick="Meta-verified", link=True)
     a = Image.open(sys.argv[4]).convert("RGBA").split()[3].point(lambda v: v if v > 40 else 0); a = a.crop(a.getbbox())
     m = Image.new("RGBA", a.size, "#FFFFFF"); m.putalpha(a); m = m.resize((168, round(168 * a.height / a.width)), Image.LANCZOS)
